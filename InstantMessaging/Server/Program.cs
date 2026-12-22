@@ -1,15 +1,50 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Server
 {
-    internal class Program
+    public class Program
     {
         static void Main(string[] args)
         {
+            UpravljanjeServerima upravljanje = new UpravljanjeServerima();
+            UnesiServere(upravljanje);
+        }
+
+        static void UnesiServere(UpravljanjeServerima upravljanje)
+        {
+            string server = Unos("Naziv servera (prazno za kraj): ");
+            while (server != "")
+            {
+                if (upravljanje.DodajServer(server))
+                {
+                    UnesiKanale(upravljanje, server);
+                }
+                else
+                {
+                    Console.WriteLine("Taj server već postoji.");
+                }
+                server = Unos("Naziv servera (prazno za kraj): ");
+            }
+        }
+
+        static void UnesiKanale(UpravljanjeServerima upravljanje, string server)
+        {
+            string kanal = Unos("  Naziv kanala (prazno za kraj): ");
+            while (kanal != "")
+            {
+                if (!upravljanje.DodajKanal(server, kanal))
+                {
+                    Console.WriteLine("  Taj kanal već postoji.");
+                }
+                kanal = Unos("  Naziv kanala (prazno za kraj): ");
+            }
+        }
+
+        static string Unos(string tekst)
+        {
+            Console.Write(tekst);
+            return Console.ReadLine().Trim();
         }
     }
 }
+
