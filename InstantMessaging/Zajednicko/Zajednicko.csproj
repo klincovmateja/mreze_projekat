@@ -42,6 +42,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Kanal.cs" />
+    <Compile Include="Mreza.cs" />
     <Compile Include="Paket.cs" />
     <Compile Include="Poruka.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
