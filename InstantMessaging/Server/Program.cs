@@ -8,6 +8,12 @@ namespace Server
         {
             UpravljanjeServerima upravljanje = new UpravljanjeServerima();
             UnesiServere(upravljanje);
+            UdpPrijava prijava = new UdpPrijava();
+            Console.WriteLine("Server čeka prijave...");
+            while (true)
+            {
+                prijava.Obradi();
+            }
         }
 
         static void UnesiServere(UpravljanjeServerima upravljanje)
