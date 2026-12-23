@@ -6,7 +6,15 @@
         xmlns:local="clr-namespace:Klijent"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        
+    <Grid Background="#2B2D31">
+        <StackPanel x:Name="panelPrijava" Width="300" VerticalAlignment="Center">
+            <TextBlock Text="Prijava" FontSize="24" Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+            <TextBlock Text="Nadimak" Foreground="LightGray"/>
+            <TextBox x:Name="unosNadimka" Padding="6" Margin="0,4,0,12"/>
+            <TextBlock Text="IP adresa servera" Foreground="LightGray"/>
+            <TextBox x:Name="unosAdrese" Text="127.0.0.1" Padding="6" Margin="0,4,0,16"/>
+            <Button Content="Prijavi se" Click="Prijava_Click" Padding="8" Background="#5865F2" Foreground="White" BorderThickness="0"/>
+            <TextBlock x:Name="status" Foreground="LightGray" TextWrapping="Wrap" Margin="0,12,0,0"/>
+        </StackPanel>
     </Grid>
 </Window>
