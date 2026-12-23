@@ -42,8 +42,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Kanal.cs" />
+    <Compile Include="Paket.cs" />
     <Compile Include="Poruka.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="TipPaketa.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
