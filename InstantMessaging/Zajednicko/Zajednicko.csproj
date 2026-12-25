@@ -46,6 +46,7 @@
     <Compile Include="Paket.cs" />
     <Compile Include="Poruka.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Sifra.cs" />
     <Compile Include="TipPaketa.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
