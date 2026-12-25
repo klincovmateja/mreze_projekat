@@ -33,5 +33,22 @@ namespace Klijent
             Mreza.Posalji(tcpSocket, new Paket(TipPaketa.Nadimak, nadimak));
             return Mreza.Primi(tcpSocket).Stavke;
         }
+
+        public List<string> IzaberiServer(string server)
+        {
+            Mreza.Posalji(tcpSocket, new Paket(TipPaketa.IzborServera, server));
+            return Mreza.Primi(tcpSocket).Stavke;
+        }
+
+        public void IzaberiKanal(string kanal)
+        {
+            Mreza.Posalji(tcpSocket, new Paket(TipPaketa.IzborKanala, kanal));
+        }
+
+        public void PosaljiPoruku(string tekst, string kanal, string nadimak)
+        {
+            string sifrovano = Sifra.Sifruj(tekst, kanal, nadimak);
+            Mreza.Posalji(tcpSocket, new Paket(TipPaketa.NovaPoruka, sifrovano));
+        }
     }
 }

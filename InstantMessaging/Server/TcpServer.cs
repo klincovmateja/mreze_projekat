@@ -53,6 +53,21 @@ namespace Server
                     List<string> serveri = new List<string>(upravljanje.Serveri.Keys);
                     Mreza.Posalji(klijent.Socket, new Paket(TipPaketa.ListaServera, serveri));
                     break;
+                case TipPaketa.IzborServera:
+                    klijent.IzabraniServer = paket.Tekst;
+                    List<string> kanali = upravljanje.Serveri[paket.Tekst].ConvertAll(k => k.Naziv);
+                    Mreza.Posalji(klijent.Socket, new Paket(TipPaketa.ListaKanala, kanali));
+                    break;
+
+                case TipPaketa.IzborKanala:
+                    klijent.IzabraniKanal = paket.Tekst;
+                    Console.WriteLine("{0} je u kanalu {1}: {2}", klijent.Nadimak, klijent.IzabraniServer, klijent.IzabraniKanal);
+                    break;
+
+                case TipPaketa.NovaPoruka:
+                    string vreme = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                    Console.WriteLine("[{0}]-[{1}]: [{2}]:[{3}]-[{4}]", vreme, klijent.IzabraniServer, klijent.IzabraniKanal, paket.Tekst, klijent.Nadimak);
+                    break;
             }
         }
     }

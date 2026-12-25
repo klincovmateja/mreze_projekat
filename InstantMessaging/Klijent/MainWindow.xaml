@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Klijent"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Instant messaging" Height="450" Width="800">
     <Grid Background="#2B2D31">
         <StackPanel x:Name="panelPrijava" Width="300" VerticalAlignment="Center">
             <TextBlock Text="Prijava" FontSize="24" Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,16"/>
@@ -16,5 +16,31 @@
             <Button Content="Prijavi se" Click="Prijava_Click" Padding="8" Background="#5865F2" Foreground="White" BorderThickness="0"/>
             <TextBlock x:Name="status" Foreground="LightGray" TextWrapping="Wrap" Margin="0,12,0,0"/>
         </StackPanel>
+        <Grid x:Name="panelGlavni" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150"/>
+                <ColumnDefinition Width="170"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <DockPanel Grid.Column="0" Background="#1E1F22">
+                <TextBlock DockPanel.Dock="Top" Text="SERVERI" Foreground="Gray" Margin="12"/>
+                <ListBox x:Name="listaServera" SelectionChanged="ListaServera_SelectionChanged" Background="Transparent" Foreground="White" BorderThickness="0" FontSize="14"/>
+            </DockPanel>
+
+            <DockPanel Grid.Column="1">
+                <TextBlock DockPanel.Dock="Top" Text="KANALI" Foreground="Gray" Margin="12"/>
+                <ListBox x:Name="listaKanala" SelectionChanged="ListaKanala_SelectionChanged" Background="Transparent" Foreground="White" BorderThickness="0" FontSize="14"/>
+            </DockPanel>
+
+            <DockPanel Grid.Column="2" Background="#313338">
+                <TextBlock x:Name="naslovKanala" DockPanel.Dock="Top" Text="Izaberi server" Foreground="White" FontSize="16" Margin="12"/>
+                <DockPanel DockPanel.Dock="Bottom" Margin="12">
+                    <Button DockPanel.Dock="Right" Content="Pošalji" Click="Posalji_Click" IsDefault="True" Padding="14,8" Margin="8,0,0,0" Background="#5865F2" Foreground="White" BorderThickness="0"/>
+                    <TextBox x:Name="unosPoruke" Padding="6"/>
+                </DockPanel>
+                <ListBox x:Name="listaPoruka" Background="Transparent" Foreground="White" BorderThickness="0"/>
+            </DockPanel>
+        </Grid>
     </Grid>
 </Window>

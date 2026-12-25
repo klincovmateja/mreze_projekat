@@ -23,6 +23,7 @@ namespace Klijent
     public partial class MainWindow : Window
     {
         private readonly KlijentVeza veza = new KlijentVeza();
+        private string nadimak = "";
 
         public MainWindow()
         {
@@ -30,7 +31,7 @@ namespace Klijent
         }
         private void Prijava_Click(object sender, RoutedEventArgs e)
         {
-            string nadimak = unosNadimka.Text.Trim();
+             nadimak = unosNadimka.Text.Trim();
             if (nadimak == "" || !IPAddress.TryParse(unosAdrese.Text, out IPAddress adresa))
             {
                 status.Text = "Unesi nadimak i ispravnu IP adresu.";
@@ -40,14 +41,81 @@ namespace Klijent
             try
             {
                 IPEndPoint tcpAdresa = veza.Prijavi(adresa);
-                List<string> serveri = veza.PoveziSe(tcpAdresa, nadimak);
-                panelPrijava.IsEnabled = false;
-                status.Text = "Povezan. Serveri: " + string.Join(", ", serveri);
+                listaServera.ItemsSource = veza.PoveziSe(tcpAdresa, nadimak);
+                panelPrijava.Visibility = Visibility.Collapsed;
+                panelGlavni.Visibility = Visibility.Visible;
             }
             catch (SocketException)
             {
                 status.Text = "Server se ne javlja. Provjeri da li je pokrenut.";
             }
+        }
+
+        private void ListaServera_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (listaServera.SelectedIndex < 0)
+            {
+                return;
+            }
+
+            try
+            {
+                listaKanala.ItemsSource = veza.IzaberiServer((string)listaServera.SelectedItem);
+                listaPoruka.Items.Clear();
+                naslovKanala.Text = "Izaberi kanal";
+            }
+            catch (SocketException)
+            {
+                VratiNaPrijavu();
+            }
+        }
+
+        private void ListaKanala_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (listaKanala.SelectedIndex < 0)
+            {
+                return;
+            }
+
+            try
+            {
+                string kanal = (string)listaKanala.SelectedItem;
+                veza.IzaberiKanal(kanal);
+                listaPoruka.Items.Clear();
+                naslovKanala.Text = "# " + kanal;
+            }
+            catch (SocketException)
+            {
+                VratiNaPrijavu();
+            }
+        }
+
+        private void Posalji_Click(object sender, RoutedEventArgs e)
+        {
+            string tekst = unosPoruke.Text.Trim();
+            if (tekst == "" || listaKanala.SelectedIndex < 0)
+            {
+                return;
+            }
+
+            try
+            {
+                veza.PosaljiPoruku(tekst, (string)listaKanala.SelectedItem, nadimak);
+                string vreme = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                listaPoruka.Items.Add("[" + vreme + "]-[" + nadimak + "]: " + tekst);
+                unosPoruke.Clear();
+            }
+            catch (SocketException)
+            {
+                VratiNaPrijavu();
+            }
+        }
+
+        private void VratiNaPrijavu()
+        {
+            panelGlavni.Visibility = Visibility.Collapsed;
+            panelPrijava.Visibility = Visibility.Visible;
+            status.Text = "Veza sa serverom je prekinuta.";
         }
     }
 }
