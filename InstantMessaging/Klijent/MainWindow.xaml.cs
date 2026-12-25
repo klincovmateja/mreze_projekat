@@ -40,7 +40,9 @@ namespace Klijent
             try
             {
                 IPEndPoint tcpAdresa = veza.Prijavi(adresa);
-                status.Text = "Prijavljen. TCP utičnica servera: " + tcpAdresa;
+                List<string> serveri = veza.PoveziSe(tcpAdresa, nadimak);
+                panelPrijava.IsEnabled = false;
+                status.Text = "Povezan. Serveri: " + string.Join(", ", serveri);
             }
             catch (SocketException)
             {

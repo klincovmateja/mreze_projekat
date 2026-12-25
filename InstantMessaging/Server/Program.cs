@@ -9,10 +9,12 @@ namespace Server
             UpravljanjeServerima upravljanje = new UpravljanjeServerima();
             UnesiServere(upravljanje);
             UdpPrijava prijava = new UdpPrijava();
+            TcpServer tcpServer = new TcpServer(upravljanje);
             Console.WriteLine("Server čeka prijave...");
             while (true)
             {
                 prijava.Obradi();
+                tcpServer.OpsluziKlijenta();
             }
         }
 

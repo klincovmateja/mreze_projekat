@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.Collections.Generic;
+using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using Zajednicko;
@@ -7,6 +8,7 @@ namespace Klijent
 {
     public class KlijentVeza
     {
+        private Socket tcpSocket;
         public IPEndPoint Prijavi(IPAddress adresaServera)
         {
             using (Socket udpSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp))
@@ -21,6 +23,15 @@ namespace Klijent
                 string[] delovi = Encoding.UTF8.GetString(bafer, 0, brojBajtova).Split(':');
                 return new IPEndPoint(IPAddress.Parse(delovi[0]), int.Parse(delovi[1]));
             }
+        }
+
+        public List<string> PoveziSe(IPEndPoint tcpAdresa, string nadimak)
+        {
+            tcpSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            tcpSocket.Connect(tcpAdresa);
+
+            Mreza.Posalji(tcpSocket, new Paket(TipPaketa.Nadimak, nadimak));
+            return Mreza.Primi(tcpSocket).Stavke;
         }
     }
 }
