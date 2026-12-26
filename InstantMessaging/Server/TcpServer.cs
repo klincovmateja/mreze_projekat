@@ -66,7 +66,9 @@ namespace Server
 
                 case TipPaketa.NovaPoruka:
                     string vreme = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-                    Console.WriteLine("[{0}]-[{1}]: [{2}]:[{3}]-[{4}]", vreme, klijent.IzabraniServer, klijent.IzabraniKanal, paket.Tekst, klijent.Nadimak);
+                    string tekst = Sifra.Desifruj(paket.Tekst, klijent.IzabraniKanal, klijent.Nadimak);
+                    upravljanje.SacuvajPoruku(klijent.IzabraniServer, klijent.IzabraniKanal, new Poruka(klijent.Nadimak, vreme, tekst));
+                    Console.WriteLine("[{0}]-[{1}]: [{2}]:[{3}]-[{4}]", vreme, klijent.IzabraniServer, klijent.IzabraniKanal, tekst, klijent.Nadimak);
                     break;
             }
         }

@@ -26,6 +26,11 @@ namespace Server
             Serveri[server].Add(new Kanal(naziv));
             return true;
         }
+
+        public void SacuvajPoruku(string server, string kanal, Poruka poruka)
+        {
+            Serveri[server].Find(k => k.Naziv == kanal).Poruke.Add(poruka);
+        }
     }
 }
  

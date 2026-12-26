@@ -11,6 +11,11 @@ namespace Zajednicko
             return Zameni(tekst, ALFABET, NapraviAlfabet(kanal + nadimak));
         }
 
+        public static string Desifruj(string tekst, string kanal, string nadimak)
+        {
+            return Zameni(tekst, NapraviAlfabet(kanal + nadimak), ALFABET);
+        }
+
         private static string NapraviAlfabet(string kljuc)
         {
             string noviAlfabet = "";
