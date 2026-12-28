@@ -11,11 +11,14 @@ namespace Server
             UdpPrijava prijava = new UdpPrijava();
             TcpServer tcpServer = new TcpServer(upravljanje);
             Console.WriteLine("Server čeka prijave...");
+            KomandeServera komande = new KomandeServera(upravljanje);
+            komande.IspisiPomoc();
             while (true)
             {
                 prijava.Obradi();
                 tcpServer.PrihvatiKlijenta();
                 tcpServer.ObradiKlijente();
+                komande.Obradi();
             }
         }
 
