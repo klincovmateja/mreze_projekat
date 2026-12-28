@@ -8,16 +8,22 @@ namespace Server
 {
     public class UdpPrijava
     {
+        private const int CEKANJE = 10 * 1000;
         private readonly Socket udpSocket;
 
         public UdpPrijava()
         {
             udpSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
             udpSocket.Bind(new IPEndPoint(IPAddress.Any, Mreza.UDP_PORT));
+            udpSocket.Blocking = false;
         }
 
         public void Obradi()
         {
+            if (!udpSocket.Poll(CEKANJE, SelectMode.SelectRead))
+            {
+                return;
+            }
             byte[] bafer = new byte[1024];
             EndPoint klijent = new IPEndPoint(IPAddress.Any, 0);
             try

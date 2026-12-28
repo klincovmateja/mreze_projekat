@@ -8,10 +8,9 @@ namespace Server
 {
     public class TcpServer
     {
-        private const int CEKANJE = 3 * 1000 * 1000; 
-
         private readonly Socket serverSocket;
         private readonly UpravljanjeServerima upravljanje;
+        private readonly List<PovezaniKlijent> klijenti = new List<PovezaniKlijent>();
 
         public TcpServer(UpravljanjeServerima upravljanje)
         {
@@ -19,28 +18,37 @@ namespace Server
             serverSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             serverSocket.Bind(new IPEndPoint(IPAddress.Any, Mreza.TCP_PORT));
             serverSocket.Listen(10);
+            serverSocket.Blocking = false;
         }
 
-        public void OpsluziKlijenta()
+        public void PrihvatiKlijenta()
         {
-            if (!serverSocket.Poll(CEKANJE, SelectMode.SelectRead))
+            if (serverSocket.Poll(0, SelectMode.SelectRead))
             {
-                return; 
+                Socket socket = serverSocket.Accept();
+                socket.Blocking = false;
+                klijenti.Add(new PovezaniKlijent(socket));
             }
+        }
 
-            PovezaniKlijent klijent = new PovezaniKlijent(serverSocket.Accept());
-            try
+        public void ObradiKlijente()
+        {
+            foreach (PovezaniKlijent klijent in klijenti.ToArray())
             {
-                while (true)
+                try
                 {
-                    ObradiPaket(klijent, Mreza.Primi(klijent.Socket));
+                    if (klijent.Socket.Poll(0, SelectMode.SelectRead))
+                    {
+                        ObradiPaket(klijent, Mreza.Primi(klijent.Socket));
+                    }
+                }
+                catch (SocketException)
+                {
+                    Console.WriteLine("Klijent {0} se odjavio.", klijent.Nadimak);
+                    klijent.Socket.Close();
+                    klijenti.Remove(klijent);
                 }
             }
-            catch (SocketException)
-            {
-                Console.WriteLine("Klijent {0} se odjavio.", klijent.Nadimak);
-            }
-            klijent.Socket.Close();
         }
 
         private void ObradiPaket(PovezaniKlijent klijent, Paket paket)

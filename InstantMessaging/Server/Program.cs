@@ -14,7 +14,8 @@ namespace Server
             while (true)
             {
                 prijava.Obradi();
-                tcpServer.OpsluziKlijenta();
+                tcpServer.PrihvatiKlijenta();
+                tcpServer.ObradiKlijente();
             }
         }
 
