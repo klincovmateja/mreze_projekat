@@ -24,6 +24,7 @@ namespace Klijent
     {
         private readonly KlijentVeza veza = new KlijentVeza();
         private string nadimak = "";
+        private Datoteka datoteka;
 
         public MainWindow()
         {
@@ -32,7 +33,7 @@ namespace Klijent
         private void Prijava_Click(object sender, RoutedEventArgs e)
         {
              nadimak = unosNadimka.Text.Trim();
-            if (nadimak == "" || !IPAddress.TryParse(unosAdrese.Text, out IPAddress adresa))
+            if (!Datoteka.IspravanNadimak(nadimak) || !IPAddress.TryParse(unosAdrese.Text, out IPAddress adresa))
             {
                 status.Text = "Unesi nadimak i ispravnu IP adresu.";
                 return;
@@ -40,10 +41,12 @@ namespace Klijent
 
             try
             {
+                datoteka = new Datoteka(nadimak);
                 IPEndPoint tcpAdresa = veza.Prijavi(adresa);
                 listaServera.ItemsSource = veza.PoveziSe(tcpAdresa, nadimak);
                 panelPrijava.Visibility = Visibility.Collapsed;
                 panelGlavni.Visibility = Visibility.Visible;
+                listaServera.SelectedItem = datoteka.PoslednjiServer;
             }
             catch (SocketException)
             {
@@ -60,7 +63,9 @@ namespace Klijent
 
             try
             {
-                listaKanala.ItemsSource = veza.IzaberiServer((string)listaServera.SelectedItem);
+                string server = (string)listaServera.SelectedItem;
+                listaKanala.ItemsSource = veza.IzaberiServer(server);
+                datoteka.DodajServer(server);
                 listaPoruka.Items.Clear();
                 naslovKanala.Text = "Izaberi kanal";
             }
