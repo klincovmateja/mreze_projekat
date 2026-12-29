@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Windows.Threading;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,18 +18,19 @@ using System.Net.Sockets;
 
 namespace Klijent
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
+    
     public partial class MainWindow : Window
     {
         private readonly KlijentVeza veza = new KlijentVeza();
         private string nadimak = "";
         private Datoteka datoteka;
+        private readonly DispatcherTimer tajmer = new DispatcherTimer();
 
         public MainWindow()
         {
             InitializeComponent();
+            tajmer.Interval = TimeSpan.FromMilliseconds(200);
+            tajmer.Tick += Tajmer_Tick;
         }
         private void Prijava_Click(object sender, RoutedEventArgs e)
         {
@@ -46,6 +48,7 @@ namespace Klijent
                 listaServera.ItemsSource = veza.PoveziSe(tcpAdresa, nadimak);
                 panelPrijava.Visibility = Visibility.Collapsed;
                 panelGlavni.Visibility = Visibility.Visible;
+                tajmer.Start();
                 listaServera.SelectedItem = datoteka.PoslednjiServer;
             }
             catch (SocketException)
@@ -85,8 +88,9 @@ namespace Klijent
             try
             {
                 string kanal = (string)listaKanala.SelectedItem;
-                veza.IzaberiKanal(kanal);
+                List<string> poruke = veza.IzaberiKanal(kanal);
                 listaPoruka.Items.Clear();
+                poruke.ForEach(PrikaziPoruku);
                 naslovKanala.Text = "# " + kanal;
             }
             catch (SocketException)
@@ -106,8 +110,6 @@ namespace Klijent
             try
             {
                 veza.PosaljiPoruku(tekst, (string)listaKanala.SelectedItem, nadimak);
-                string vreme = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-                listaPoruka.Items.Add("[" + vreme + "]-[" + nadimak + "]: " + tekst);
                 unosPoruke.Clear();
             }
             catch (SocketException)
@@ -115,9 +117,32 @@ namespace Klijent
                 VratiNaPrijavu();
             }
         }
+        private void Tajmer_Tick(object sender, EventArgs e)
+        {
+            try
+            {
+                while (veza.ImaNovuPoruku())
+                {
+                    PrikaziPoruku(veza.PrimiPoruku());
+                }
+            }
+            catch (SocketException)
+            {
+                VratiNaPrijavu();
+            }
+        }
+
+        private void PrikaziPoruku(string poruka)
+        {
+            listaPoruka.Items.Add(poruka);
+            listaPoruka.ScrollIntoView(poruka);
+        }
 
         private void VratiNaPrijavu()
         {
+            tajmer.Stop();
+            listaKanala.ItemsSource = new List<string>();
+            listaPoruka.Items.Clear();
             panelGlavni.Visibility = Visibility.Collapsed;
             panelPrijava.Visibility = Visibility.Visible;
             status.Text = "Veza sa serverom je prekinuta.";

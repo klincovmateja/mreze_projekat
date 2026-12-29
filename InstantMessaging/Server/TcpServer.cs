@@ -63,6 +63,7 @@ namespace Server
                     break;
                 case TipPaketa.IzborServera:
                     klijent.IzabraniServer = paket.Tekst;
+                    klijent.IzabraniKanal = "";
                     List<string> kanali = upravljanje.Serveri[paket.Tekst].ConvertAll(k => k.Naziv);
                     Mreza.Posalji(klijent.Socket, new Paket(TipPaketa.ListaKanala, kanali));
                     break;
@@ -70,14 +71,38 @@ namespace Server
                 case TipPaketa.IzborKanala:
                     klijent.IzabraniKanal = paket.Tekst;
                     Console.WriteLine("{0} je u kanalu {1}: {2}", klijent.Nadimak, klijent.IzabraniServer, klijent.IzabraniKanal);
+                    List<Poruka> poruke = upravljanje.Serveri[klijent.IzabraniServer].Find(k => k.Naziv == paket.Tekst).Poruke;
+                    Mreza.Posalji(klijent.Socket, new Paket(TipPaketa.PorukeKanala, poruke.ConvertAll(p => p.ZaPrikaz())));
                     break;
 
                 case TipPaketa.NovaPoruka:
                     string vreme = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
                     string tekst = Sifra.Desifruj(paket.Tekst, klijent.IzabraniKanal, klijent.Nadimak);
-                    upravljanje.SacuvajPoruku(klijent.IzabraniServer, klijent.IzabraniKanal, new Poruka(klijent.Nadimak, vreme, tekst));
+                    Poruka poruka = new Poruka(klijent.Nadimak, vreme, tekst);
+                    upravljanje.SacuvajPoruku(klijent.IzabraniServer, klijent.IzabraniKanal, poruka);
                     Console.WriteLine("[{0}]-[{1}]: [{2}]:[{3}]-[{4}]", vreme, klijent.IzabraniServer, klijent.IzabraniKanal, tekst, klijent.Nadimak);
+                    PosaljiKanalu(klijent.IzabraniServer, klijent.IzabraniKanal, poruka);
                     break;
+            }
+        }
+
+        private void PosaljiKanalu(string server, string kanal, Poruka poruka)
+        {
+            foreach (PovezaniKlijent primalac in klijenti)
+            {
+                if (primalac.IzabraniServer != server || primalac.IzabraniKanal != kanal)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    Mreza.Posalji(primalac.Socket, new Paket(TipPaketa.NovaPoruka, poruka.ZaPrikaz()));
+                }
+                catch (SocketException)
+                {
+                    Console.WriteLine("Poruka nije stigla do klijenta {0}.", primalac.Nadimak);
+                }
             }
         }
     }

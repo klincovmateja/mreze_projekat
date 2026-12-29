@@ -14,5 +14,10 @@ namespace Zajednicko
             VremenskiTrenutak = vremenskiTrenutak;
             Sadrzaj = sadrzaj;
         }
+
+        public string ZaPrikaz()
+        {
+            return "[" + VremenskiTrenutak + "]-[" + Posiljalac + "]: [" + Sadrzaj + "]";
+        }
     }
 }

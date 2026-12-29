@@ -37,18 +37,39 @@ namespace Klijent
         public List<string> IzaberiServer(string server)
         {
             Mreza.Posalji(tcpSocket, new Paket(TipPaketa.IzborServera, server));
-            return Mreza.Primi(tcpSocket).Stavke;
+            return PrimiOdgovor(TipPaketa.ListaKanala).Stavke;
         }
 
-        public void IzaberiKanal(string kanal)
+        public List<string> IzaberiKanal(string kanal)
         {
             Mreza.Posalji(tcpSocket, new Paket(TipPaketa.IzborKanala, kanal));
+            return PrimiOdgovor(TipPaketa.PorukeKanala).Stavke;
         }
 
         public void PosaljiPoruku(string tekst, string kanal, string nadimak)
         {
             string sifrovano = Sifra.Sifruj(tekst, kanal, nadimak);
             Mreza.Posalji(tcpSocket, new Paket(TipPaketa.NovaPoruka, sifrovano));
+        }
+
+        public bool ImaNovuPoruku()
+        {
+            return tcpSocket.Poll(0, SelectMode.SelectRead);
+        }
+
+        public string PrimiPoruku()
+        {
+            return PrimiOdgovor(TipPaketa.NovaPoruka).Tekst;
+        }
+
+        private Paket PrimiOdgovor(TipPaketa ocekivaniTip)
+        {
+            Paket paket = Mreza.Primi(tcpSocket);
+            while (paket.Tip != ocekivaniTip)
+            {
+                paket = Mreza.Primi(tcpSocket);
+            }
+            return paket;
         }
     }
 }
