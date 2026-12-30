@@ -8,7 +8,6 @@
         ListaKanala,
         IzborKanala,
         PorukeKanala,
-        NovaPoruka,
-        Kraj
+        NovaPoruka
     }
 }
