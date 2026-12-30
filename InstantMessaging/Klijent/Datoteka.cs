@@ -1,12 +1,15 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace Klijent
 {
     public class Datoteka
     {
+        private const string IZLAZ = "Izlaz: ";
         private readonly string putanja;
         private readonly List<string> serveri = new List<string>();
+        public string PoslednjiIzlaz { get; private set; } = "";
 
         public string PoslednjiServer
         {
@@ -18,7 +21,17 @@ namespace Klijent
             putanja = "klijent_" + nadimak + ".txt";
             if (File.Exists(putanja))
             {
-                serveri.AddRange(File.ReadAllLines(putanja));
+                foreach (string red in File.ReadAllLines(putanja))
+                {
+                    if (red.StartsWith(IZLAZ))
+                    {
+                        PoslednjiIzlaz = red.Substring(IZLAZ.Length);
+                    }
+                    else
+                    {
+                        serveri.Add(red);
+                    }
+                }
             }
         }
 
@@ -34,9 +47,17 @@ namespace Klijent
             Sacuvaj();
         }
 
+        public void SacuvajIzlaz()
+        {
+            PoslednjiIzlaz = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            Sacuvaj();
+        }
+
         private void Sacuvaj()
         {
-            File.WriteAllLines(putanja, serveri);
+            List<string> redovi = new List<string>(serveri);
+            redovi.Add(IZLAZ + PoslednjiIzlaz);
+            File.WriteAllLines(putanja, redovi);
         }
     }
 }

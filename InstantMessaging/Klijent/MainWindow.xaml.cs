@@ -45,7 +45,7 @@ namespace Klijent
             {
                 datoteka = new Datoteka(nadimak);
                 IPEndPoint tcpAdresa = veza.Prijavi(adresa);
-                listaServera.ItemsSource = veza.PoveziSe(tcpAdresa, nadimak);
+                listaServera.ItemsSource = veza.PoveziSe(tcpAdresa, nadimak, datoteka.PoslednjiIzlaz);
                 panelPrijava.Visibility = Visibility.Collapsed;
                 panelGlavni.Visibility = Visibility.Visible;
                 tajmer.Start();
@@ -87,11 +87,13 @@ namespace Klijent
 
             try
             {
-                string kanal = (string)listaKanala.SelectedItem;
-                List<string> poruke = veza.IzaberiKanal(kanal);
+                KanalPrikaz kanal = (KanalPrikaz)listaKanala.SelectedItem;
+                List<string> poruke = veza.IzaberiKanal(kanal.Naziv);
                 listaPoruka.Items.Clear();
                 poruke.ForEach(PrikaziPoruku);
-                naslovKanala.Text = "# " + kanal;
+                naslovKanala.Text = "# " + kanal.Naziv;
+                kanal.Neprocitano = 0;
+                listaKanala.Items.Refresh();
             }
             catch (SocketException)
             {
@@ -109,7 +111,7 @@ namespace Klijent
 
             try
             {
-                veza.PosaljiPoruku(tekst, (string)listaKanala.SelectedItem, nadimak);
+                veza.PosaljiPoruku(tekst, ((KanalPrikaz)listaKanala.SelectedItem).Naziv, nadimak);
                 unosPoruke.Clear();
             }
             catch (SocketException)
@@ -138,9 +140,19 @@ namespace Klijent
             listaPoruka.ScrollIntoView(poruka);
         }
 
+        protected override void OnClosed(EventArgs e)
+        {
+            if (panelGlavni.Visibility == Visibility.Visible)
+            {
+                datoteka.SacuvajIzlaz();
+            }
+            base.OnClosed(e);
+        }
+
         private void VratiNaPrijavu()
         {
             tajmer.Stop();
+            datoteka.SacuvajIzlaz();
             listaKanala.ItemsSource = new List<string>();
             listaPoruka.Items.Clear();
             panelGlavni.Visibility = Visibility.Collapsed;

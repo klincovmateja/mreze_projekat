@@ -25,19 +25,21 @@ namespace Klijent
             }
         }
 
-        public List<string> PoveziSe(IPEndPoint tcpAdresa, string nadimak)
+        public List<string> PoveziSe(IPEndPoint tcpAdresa, string nadimak, string poslednjiIzlaz)
         {
             tcpSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             tcpSocket.Connect(tcpAdresa);
 
-            Mreza.Posalji(tcpSocket, new Paket(TipPaketa.Nadimak, nadimak));
+            Paket paket = new Paket(TipPaketa.Nadimak, nadimak);
+            paket.Stavke.Add(poslednjiIzlaz);
+            Mreza.Posalji(tcpSocket, paket);
             return Mreza.Primi(tcpSocket).Stavke;
         }
 
-        public List<string> IzaberiServer(string server)
+        public List<KanalPrikaz> IzaberiServer(string server)
         {
             Mreza.Posalji(tcpSocket, new Paket(TipPaketa.IzborServera, server));
-            return PrimiOdgovor(TipPaketa.ListaKanala).Stavke;
+            return PrimiOdgovor(TipPaketa.ListaKanala).Stavke.ConvertAll(s => new KanalPrikaz(s));
         }
 
         public List<string> IzaberiKanal(string kanal)

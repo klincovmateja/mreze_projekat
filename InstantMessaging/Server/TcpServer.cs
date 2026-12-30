@@ -57,6 +57,7 @@ namespace Server
             {
                 case TipPaketa.Nadimak:
                     klijent.Nadimak = paket.Tekst;
+                    klijent.PoslednjiIzlaz = paket.Stavke[0];
                     Console.WriteLine("Povezan klijent: {0}", klijent.Nadimak);
                     List<string> serveri = new List<string>(upravljanje.Serveri.Keys);
                     Mreza.Posalji(klijent.Socket, new Paket(TipPaketa.ListaServera, serveri));
@@ -64,15 +65,16 @@ namespace Server
                 case TipPaketa.IzborServera:
                     klijent.IzabraniServer = paket.Tekst;
                     klijent.IzabraniKanal = "";
-                    List<string> kanali = upravljanje.Serveri[paket.Tekst].ConvertAll(k => k.Naziv);
+                    List<string> kanali = upravljanje.Serveri[paket.Tekst].ConvertAll(k => BrojNeprocitanih(klijent, k) + " " + k.Naziv);
                     Mreza.Posalji(klijent.Socket, new Paket(TipPaketa.ListaKanala, kanali));
                     break;
 
                 case TipPaketa.IzborKanala:
                     klijent.IzabraniKanal = paket.Tekst;
                     Console.WriteLine("{0} je u kanalu {1}: {2}", klijent.Nadimak, klijent.IzabraniServer, klijent.IzabraniKanal);
-                    List<Poruka> poruke = upravljanje.Serveri[klijent.IzabraniServer].Find(k => k.Naziv == paket.Tekst).Poruke;
-                    Mreza.Posalji(klijent.Socket, new Paket(TipPaketa.PorukeKanala, poruke.ConvertAll(p => p.ZaPrikaz())));
+                    Kanal kanal = upravljanje.Serveri[klijent.IzabraniServer].Find(k => k.Naziv == paket.Tekst);
+                    klijent.ProcitaniKanali.Add(kanal);
+                    Mreza.Posalji(klijent.Socket, new Paket(TipPaketa.PorukeKanala, kanal.Poruke.ConvertAll(p => p.ZaPrikaz())));
                     break;
 
                 case TipPaketa.NovaPoruka:
@@ -84,6 +86,16 @@ namespace Server
                     PosaljiKanalu(klijent.IzabraniServer, klijent.IzabraniKanal, poruka);
                     break;
             }
+        }
+
+        private static int BrojNeprocitanih(PovezaniKlijent klijent, Kanal kanal)
+        {
+            if (klijent.ProcitaniKanali.Contains(kanal))
+            {
+                return 0;
+            }
+            return kanal.Poruke.FindAll(p => p.Posiljalac != klijent.Nadimak
+                && string.CompareOrdinal(p.VremenskiTrenutak, klijent.PoslednjiIzlaz) > 0).Count;
         }
 
         private void PosaljiKanalu(string server, string kanal, Poruka poruka)
